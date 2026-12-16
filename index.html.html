@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Эволюция окон: интерактивный портал по истории ОС Windows</title>
+    <style>
+        :root {
+            --primary: #0067b8;
+            --primary-dark: #004578;
+            --accent: #00a4ef;
+            --bg: #f0f4f9;
+            --card: #ffffff;
+            --text: #1a202c;
+            --muted: #5a6778;
+            --border: #d8e2ee;
+            --success: #107c10;
+            --error: #c50f1f;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.65; }
+        
+        header {
+            background: linear-gradient(135deg, #002b52 0%, #0067b8 65%, #00a4ef 100%);
+            color: white;
+            padding: 48px 20px;
+            text-align: center;
+        }
+        .badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.18);
+            border: 1px solid rgba(255,255,255,0.35);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin-bottom: 12px;
+        }
+        header h1 { font-size: 2.2rem; margin-bottom: 10px; }
+        header p { max-width: 720px; margin: 0 auto 24px; opacity: 0.92; font-size: 1.05rem; }
+        
+        nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+        nav a, .nav-btn {
+            color: white; text-decoration: none;
+            background: rgba(0,0,0,0.25);
+            padding: 9px 18px; border-radius: 8px;
+            font-weight: 600; font-size: 0.92rem;
+            transition: background 0.2s;
+        }
+        nav a:hover { background: rgba(0,0,0,0.45); }
+        .nav-forum { background: #ffb900 !important; color: #111 !important; }
+        .nav-forum:hover { background: #e0a300 !important; }
+
+        .container { max-width: 1080px; margin: 0 auto; padding: 32px 20px; }
+        section { margin-bottom: 50px; }
+        .sec-title {
+            font-size: 1.6rem; color: #003366;
+            border-left: 5px solid var(--primary);
+            padding-left: 14px; margin-bottom: 8px;
+        }
+        .sec-sub { color: var(--muted); margin-bottom: 22px; padding-left: 19px; }
+
+        /* Interactive Era Tabs */
+        .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+        .tab-btn {
+            padding: 10px 18px; border: 1px solid var(--border);
+            background: var(--card); color: var(--text);
+            border-radius: 8px; cursor: pointer; font-weight: 600;
+            transition: all 0.2s;
+        }
+        .tab-btn.active {
+            background: var(--primary); color: white; border-color: var(--primary);
+        }
+        .era-panel {
+            display: none; background: var(--card);
+            padding: 28px; border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 14px rgba(0,0,0,0.05);
+            animation: fadeIn 0.3s ease;
+        }
+        .era-panel.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+        .era-panel h3 { color: var(--primary-dark); font-size: 1.35rem; margin-bottom: 12px; }
+        .era-panel p { margin-bottom: 14px; text-align: justify; }
+        .ver-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 16px; }
+        .ver-box {
+            background: #f7fafe; border: 1px solid #dce8f5;
+            border-radius: 10px; padding: 16px;
+        }
+        .ver-box h4 { color: var(--primary); margin-bottom: 6px; font-size: 1.08rem; }
+        .ver-specs { font-size: 0.85rem; color: var(--muted); margin-top: 8px; padding-top: 8px; border-top: 1px dashed #cbd8e8; }
+
+        /* Interactive Comparison Tool */
+        .comp-card {
+            background: var(--card); padding: 26px; border-radius: 12px;
+            border: 1px solid var(--border); box-shadow: 0 4px 14px rgba(0,0,0,0.05);
+        }
+        .selectors { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-bottom: 20px; }
+        select {
+            padding: 10px 14px; border-radius: 8px; border: 1px solid #b8c7d9;
+            font-size: 1rem; font-weight: 600; background: #f9fbfd;
+        }
+        .comp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        @media (max-width: 650px) { .comp-grid { grid-template-columns: 1fr; } }
+        .comp-col { background: #f4f8fc; padding: 18px; border-radius: 10px; border: 1px solid #d5e3f2; }
+        .comp-col h4 { color: var(--primary-dark); font-size: 1.2rem; margin-bottom: 10px; }
+        .comp-col ul { list-style: none; }
+        .comp-col li { padding: 6px 0; border-bottom: 1px solid #e1ebf5; }
+        .diff-banner {
+            margin-top: 18px; padding: 14px 18px;
+            background: #e6f3ff; border-left: 4px solid var(--primary);
+            border-radius: 0 8px 8px 0; font-weight: 600;
+        }
+
+        /* Full Table */
+        .table-wrap { overflow-x: auto; background: var(--card); border-radius: 12px; border: 1px solid var(--border); margin-top: 20px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px 15px; border-bottom: 1px solid var(--border); text-align: left; }
+        th { background: #003366; color: white; }
+        tr:nth-child(even) { background: #f8fbff; }
+
+        /* Interactive Self-Check Quiz */
+        .quiz-card {
+            background: var(--card); padding: 26px; border-radius: 12px;
+            border: 1px solid var(--border); box-shadow: 0 4px 14px rgba(0,0,0,0.05);
+        }
+        .q-item { margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid #eef2f7; }
+        .q-item p { font-weight: 600; margin-bottom: 8px; }
+        .q-opt { display: block; margin-bottom: 6px; cursor: pointer; }
+        .q-opt input { margin-right: 8px; }
+        .btn-check {
+            background: var(--primary); color: white; border: none;
+            padding: 11px 22px; border-radius: 8px; font-weight: 600;
+            font-size: 1rem; cursor: pointer;
+        }
+        .btn-check:hover { background: var(--primary-dark); }
+        #quizResult { margin-top: 14px; font-weight: 700; font-size: 1.05rem; }
+
+        footer { text-align: center; padding: 24px; background: white; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="badge">Дисциплина «Проект» • 1 курс • Интерактивный материал к реферату</div>
+    <h1>Эволюция окон: история развития ОС Windows</h1>
+    <p>От текстовой оболочки MS-DOS и Windows 1.0 (1985 г.) до облачной экосистемы Windows 11 с искусственным интеллектом</p>
+    <nav>
+        <a href="#eras">4 эпохи развития</a>
+        <a href="#compare">Сравнение версий</a>
+        <a href="#table">Сводная таблица</a>
+        <a href="#quiz">Мини-тест</a>
+        <a href="Forum_Golosovanie_Windows.html" class="nav-forum">Перейти на форум голосования →</a>
+    </nav>
+</header>
+
+<div class="container">
+
+    <!-- SECTION 1: INTERACTIVE ERAS -->
+    <section id="eras">
+        <h2 class="sec-title">Теоретический обзор: 4 эпохи эволюции Windows</h2>
+        <p class="sec-sub">Нажимайте на вкладки этапов, чтобы изучить подробную историю и ключевые версии из реферата</p>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="openEra(event, 'era1')">1. Оболочки MS-DOS (1985–1992)</button>
+            <button class="tab-btn" onclick="openEra(event, 'era2')">2. Революция Windows 9x (1995–2000)</button>
+            <button class="tab-btn" onclick="openEra(event, 'era3')">3. Ядро NT: XP и Windows 7 (2001–2009)</button>
+            <button class="tab-btn" onclick="openEra(event, 'era4')">4. Эра Windows 8, 10 и 11 (2012–н.в.)</button>
+        </div>
+
+        <div id="era1" class="era-panel active">
+            <h3>Этап 1. Первые графические оболочки и зарождение Windows (1985–1992)</h3>
+            <p>В начале 1980-х годов персональные компьютеры IBM PC работали под управлением текстовой операционной системы MS-DOS. Взаимодействие строилось через ввод текстовых команд с клавиатуры. Чтобы сделать компьютер доступным для массового пользователя, Билл Гейтс и команда Microsoft приступили к разработке графического интерфейса (GUI).</p>
+            <div class="ver-grid">
+                <div class="ver-box">
+                    <h4>Windows 1.0 (ноябрь 1985)</h4>
+                    <p>Графическая надстройка поверх MS-DOS. Окна располагались только плиткой (не накладывались друг на друга). Появились «Блокнот», Paint, «Калькулятор» и управление мышью.</p>
+                    <div class="ver-specs">ОЗУ: 256 КБ • Носитель: 2 дискеты (720 КБ)</div>
+                </div>
+                <div class="ver-box">
+                    <h4>Windows 2.0 (декабрь 1987)</h4>
+                    <p>Появилась возможность перекрывать окна друг другом, изменять их размеры, сворачивать и разворачивать. Вышли первые версии Microsoft Word и Excel.</p>
+                    <div class="ver-specs">ОЗУ: 512 КБ • Процессор: Intel 80286</div>
+                </div>
+                <div class="ver-box">
+                    <h4>Windows 3.0 / 3.1 (1990–1992)</h4>
+                    <p>Первый коммерческий успех (10+ млн копий). Поддержка 256 цветов, шрифтов TrueType, многозадачности, «Диспетчер программ» и культовые игры «Сапёр» и «Косынка».</p>
+                    <div class="ver-specs">ОЗУ: 1 МБ • Место на диске: 10–15 МБ</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="era2" class="era-panel">
+            <h3>Этап 2. Революция Windows 95 и эпоха семейства 9x (1995–2000)</h3>
+            <p>В середине 1990-х Windows превратилась в полноценную 32-битную операционную систему с поддержкой длинных имён файлов (до 255 символов), вытесняющей многозадачностью и ориентиром на глобальную сеть Интернет.</p>
+            <div class="ver-grid">
+                <div class="ver-box">
+                    <h4>Windows 95 (август 1995)</h4>
+                    <p>Настоящий прорыв: впервые появились кнопка «Пуск», панель задач, «Проводник», «Корзина» и технология Plug and Play для автоматического подключения устройств.</p>
+                    <div class="ver-specs">ОЗУ: 4 МБ • Место на диске: 50 МБ</div>
+                </div>
+                <div class="ver-box">
+                    <h4>Windows 98 / 98 SE (1998–1999)</h4>
+                    <p>Тесная интеграция с Интернетом (Internet Explorer 4.0), полноценная поддержка шины USB, DVD-приводов, нескольких мониторов и общего доступа в сеть.</p>
+                    <div class="ver-specs">ОЗУ: 16 МБ • Место на диске: 195 МБ</div>
+                </div>
+                <div class="ver-box">
+                    <h4>Windows ME (сентябрь 2000)</h4>
+                    <p>Последняя система на базе DOS. Получила Windows Movie Maker и впервые представила полезную функцию «Восстановление системы», но критиковалась за нестабильность.</p>
+                    <div class="ver-specs">ОЗУ: 32 МБ • Место на диске: 320 МБ</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="era3" class="era-panel">
+            <h3>Этап 3. Переход на ядро NT: от легендарной XP до Windows 7 (2001–2009)</h3>
+            <p>Microsoft объединила пользовательскую и корпоративную линейки на надёжном 32/64-битном ядре Windows NT, полностью отказавшись от наследия MS-DOS.</p>
+            <div class="ver-grid">
+                <div class="ver-box">
+                    <h4>Windows XP (октябрь 2001)</h4>
+                    <p>Легендарная стабильность и скорость. Новый яркий стиль Luna, синяя панель задач и обои «Безмятежность». Поддерживалась рекордные 12+ лет (до 2014 года).</p>
+                    <div class="ver-specs">ОЗУ: 64 МБ • Место на диске: 1,5 ГБ</div>
+                </div>
+                <div class="ver-box">
+                    <h4>Windows Vista (январь 2007)</h4>
+                    <p>Эффектный полупрозрачный интерфейс Aero и система безопасности UAC. Критиковалась за высокие системные требования и медленную работу на старых ПК.</p>
+                    <div class="ver-specs">ОЗУ: 512 МБ – 1 ГБ • Диск: 15 ГБ</div>
+                </div>
+                <div class="ver-box">
+                    <h4>Windows 7 (октябрь 2009)</h4>
+                    <p>Масштабная «работа над ошибками» Vista. Быстрая, стабильная, удобная панель задач, функция Aero Snap (прикрепление окон) и статус «народной» ОС.</p>
+                    <div class="ver-specs">ОЗУ: 1–2 ГБ • Диск: 16–20 ГБ</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="era4" class="era-panel">
+            <h3>Этап 4. Современная эра: сенсорные экраны, Windows 10 и 11 (2012–н.в.)</h3>
+            <p>Адаптация интерфейса под планшеты и сенсорные экраны, переход к модели постоянных обновлений «ОС как сервис» и глубокая интеграция искусственного интеллекта.</p>
+            <div class="ver-grid">
+                <div class="ver-box">
+                    <h4>Windows 8 / 8.1 (2012–2013)</h4>
+                    <p>Полноэкранный плиточный интерфейс Metro вместо меню «Пуск». Удобен на планшетах, но неудобен на ПК. В версии 8.1 кнопку «Пуск» вернули на панель задач.</p>
+                    <div class="ver-specs">ОЗУ: 1–2 ГБ • Диск: 16–20 ГБ</div>
+                </div>
+                <div class="ver-box">
+                    <h4>Windows 10 (июль 2015)</h4>
+                    <p>Возврат компактного меню «Пуск», браузер Microsoft Edge, виртуальные рабочие столы, встроенный антивирус и регулярные обновления без смены номера версии.</p>
+                    <div class="ver-specs">ОЗУ: 1–2 ГБ • Диск: 16–32 ГБ</div>
+                </div>
+                <div class="ver-box">
+                    <h4>Windows 11 (октябрь 2021)</h4>
+                    <p>Дизайн Fluent Design со скруглёнными углами, меню «Пуск» по центру, повышенная безопасность (TPM 2.0) и встроенный ИИ-помощник Copilot.</p>
+                    <div class="ver-specs">ОЗУ: 4 ГБ • Процессор: 2 ядра, 64-бит • Диск: 64 ГБ</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 2: INTERACTIVE VERSION COMPARATOR -->
+    <section id="compare">
+        <h2 class="sec-title">Интерактивный конструктор сравнения версий</h2>
+        <p class="sec-sub">Выберите любые две версии Windows, чтобы мгновенно сравнить их характеристики и разницу в требованиях</p>
+
+        <div class="comp-card">
+            <div class="selectors">
+                <label><strong>Первая версия:</strong>
+                    <select id="verA" onchange="updateComparison()">
+                        <option value="0" selected>Windows 1.0 (1985)</option>
+                        <option value="1">Windows 3.1 (1992)</option>
+                        <option value="2">Windows 95 (1995)</option>
+                        <option value="3">Windows XP (2001)</option>
+                        <option value="4">Windows 7 (2009)</option>
+                        <option value="5">Windows 10 (2015)</option>
+                        <option value="6">Windows 11 (2021)</option>
+                    </select>
+                </label>
+                <span style="font-weight: 700; color: var(--primary);">VS</span>
+                <label><strong>Вторая версия:</strong>
+                    <select id="verB" onchange="updateComparison()">
+                        <option value="0">Windows 1.0 (1985)</option>
+                        <option value="1">Windows 3.1 (1992)</option>
+                        <option value="2">Windows 95 (1995)</option>
+                        <option value="3">Windows XP (2001)</option>
+                        <option value="4">Windows 7 (2009)</option>
+                        <option value="5">Windows 10 (2015)</option>
+                        <option value="6" selected>Windows 11 (2021)</option>
+                    </select>
+                </label>
+            </div>
+
+            <div class="comp-grid" id="compOutput"></div>
+            <div class="diff-banner" id="diffSummary"></div>
+        </div>
+    </section>
+
+    <!-- SECTION 3: SUMMARY TABLE -->
+    <section id="table">
+        <h2 class="sec-title">Сводная таблица из реферата</h2>
+        <p class="sec-sub">Эволюция минимальных системных требований линейки Windows</p>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Версия ОС</th>
+                        <th>Год</th>
+                        <th>Архитектура / Ядро</th>
+                        <th>Минимальное ОЗУ</th>
+                        <th>Место на диске</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>Windows 1.0</strong></td><td>1985</td><td>16-бит (надстройка MS-DOS)</td><td>256 КБ</td><td>720 КБ (2 дискеты)</td></tr>
+                    <tr><td><strong>Windows 3.1</strong></td><td>1992</td><td>16/32-бит (оболочка DOS)</td><td>1 МБ</td><td>15 МБ</td></tr>
+                    <tr><td><strong>Windows 95</strong></td><td>1995</td><td>Гибридная 16/32-бит (9x)</td><td>4 МБ</td><td>50 МБ</td></tr>
+                    <tr><td><strong>Windows XP</strong></td><td>2001</td><td>32/64-бит (ядро NT 5.1)</td><td>64 МБ</td><td>1,5 ГБ</td></tr>
+                    <tr><td><strong>Windows 7</strong></td><td>2009</td><td>32/64-бит (ядро NT 6.1)</td><td>1 ГБ / 2 ГБ</td><td>16 ГБ / 20 ГБ</td></tr>
+                    <tr><td><strong>Windows 10</strong></td><td>2015</td><td>32/64-бит (ядро NT 10.0)</td><td>1 ГБ / 2 ГБ</td><td>16 ГБ / 32 ГБ</td></tr>
+                    <tr><td><strong>Windows 11</strong></td><td>2021</td><td>Только 64-бит (ядро NT 10.0)</td><td>4 ГБ</td><td>64 ГБ</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- SECTION 4: SELF-CHECK QUIZ -->
+    <section id="quiz">
+        <h2 class="sec-title">Интерактивная проверка знаний (мини-тест)</h2>
+        <p class="sec-sub">Проверьте, насколько хорошо вы усвоили материал реферата</p>
+        <div class="quiz-card">
+            <div class="q-item">
+                <p>1. Почему в Windows 1.0 окна нельзя было накладывать друг на друга?</p>
+                <label class="q-opt"><input type="radio" name="t1" value="1"> Из-за патентных ограничений со стороны компании Apple</label>
+                <label class="q-opt"><input type="radio" name="t1" value="0"> Из-за отсутствия поддержки компьютерной мыши</label>
+                <label class="q-opt"><input type="radio" name="t1" value="0"> Потому что мониторы были чёрно-белыми</label>
+            </div>
+            <div class="q-item">
+                <p>2. В какой версии впервые появилась кнопка «Пуск» и технология Plug and Play?</p>
+                <label class="q-opt"><input type="radio" name="t2" value="0"> Windows 3.1</label>
+                <label class="q-opt"><input type="radio" name="t2" value="1"> Windows 95</label>
+                <label class="q-opt"><input type="radio" name="t2" value="0"> Windows XP</label>
+            </div>
+            <div class="q-item">
+                <p>3. Во сколько раз выросли минимальные требования к ОЗУ от Windows 1.0 до Windows 11?</p>
+                <label class="q-opt"><input type="radio" name="t3" value="0"> В 100 раз</label>
+                <label class="q-opt"><input type="radio" name="t3" value="0"> В 1 600 раз</label>
+                <label class="q-opt"><input type="radio" name="t3" value="1"> Более чем в 16 000 раз</label>
+            </div>
+            <button class="btn-check" onclick="checkQuiz()">Проверить ответы</button>
+            <div id="quizResult"></div>
+        </div>
+    </section>
+
+</div>
+
+<footer>
+    Информационно-образовательный сайт по дисциплине «Проект» • 1 курс • 2026 г.
+</footer>
+
+<script>
+    function openEra(evt, eraId) {
+        document.querySelectorAll('.era-panel').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(eraId).classList.add('active');
+        evt.currentTarget.classList.add('active');
+    }
+
+    const versionsData = [
+        { name: "Windows 1.0", year: 1985, ramKB: 256, ramLabel: "256 КБ", disk: "720 КБ", feature: "Плиточные окна поверх MS-DOS, Блокнот, Paint" },
+        { name: "Windows 3.1", year: 1992, ramKB: 1024, ramLabel: "1 МБ", disk: "15 МБ", feature: "256 цветов, шрифты TrueType, Сапёр и Косынка" },
+        { name: "Windows 95", year: 1995, ramKB: 4096, ramLabel: "4 МБ", disk: "50 МБ", feature: "Кнопка «Пуск», панель задач, Проводник, Plug and Play" },
+        { name: "Windows XP", year: 2001, ramKB: 65536, ramLabel: "64 МБ", disk: "1,5 ГБ", feature: "Переход домашних ПК на ядро NT, дизайн Luna" },
+        { name: "Windows 7", year: 2009, ramKB: 1048576, ramLabel: "1 ГБ (32-бит)", disk: "16 ГБ", feature: "Быстрый интерфейс Aero, Aero Snap, высокая стабильность" },
+        { name: "Windows 10", year: 2015, ramKB: 1048576, ramLabel: "1 ГБ (32-бит)", disk: "16 ГБ", feature: "Возврат меню «Пуск», браузер Edge, модель сервиса" },
+        { name: "Windows 11", year: 2021, ramKB: 4194304, ramLabel: "4 ГБ (64-бит)", disk: "64 ГБ", feature: "Fluent Design, меню по центру, TPM 2.0, ИИ Copilot" }
+    ];
+
+    function updateComparison() {
+        const a = versionsData[document.getElementById('verA').value];
+        const b = versionsData[document.getElementById('verB').value];
+
+        document.getElementById('compOutput').innerHTML = `
+            <div class="comp-col">
+                <h4>${a.name} (${a.year} г.)</h4>
+                <ul>
+                    <li><strong>Минимальное ОЗУ:</strong> ${a.ramLabel}</li>
+                    <li><strong>Место на диске:</strong> ${a.disk}</li>
+                    <li><strong>Главное новшество:</strong> ${a.feature}</li>
+                </ul>
+            </div>
+            <div class="comp-col">
+                <h4>${b.name} (${b.year} г.)</h4>
+                <ul>
+                    <li><strong>Минимальное ОЗУ:</strong> ${b.ramLabel}</li>
+                    <li><strong>Место на диске:</strong> ${b.disk}</li>
+                    <li><strong>Главное новшество:</strong> ${b.feature}</li>
+                </ul>
+            </div>
+        `;
+
+        const yearDiff = Math.abs(b.year - a.year);
+        let ratioText = "";
+        if (b.ramKB > a.ramKB) {
+            ratioText = `требования к оперативной памяти выросли в ${(b.ramKB / a.ramKB).toLocaleString('ru-RU')} раз(а).`;
+        } else if (a.ramKB > b.ramKB) {
+            ratioText = `требования к оперативной памяти ниже в ${(a.ramKB / b.ramKB).toLocaleString('ru-RU')} раз(а).`;
+        } else {
+            ratioText = `минимальные требования к оперативной памяти совпадают.`;
+        }
+        document.getElementById('diffSummary').textContent = `Разница во времени: ${yearDiff} лет — при этом ${ratioText}`;
+    }
+
+    function checkQuiz() {
+        let score = 0;
+        const answers = ['t1', 't2', 't3'];
+        answers.forEach(name => {
+            const sel = document.querySelector(`input[name="${name}"]:checked`);
+            if (sel && sel.value === "1") score++;
+        });
+        const res = document.getElementById('quizResult');
+        res.style.color = score === 3 ? "var(--success)" : "var(--primary-dark)";
+        res.textContent = `Ваш результат: ${score} из 3 правильных ответов!`;
+    }
+
+    updateComparison();
+</script>
+</body>
+</html>

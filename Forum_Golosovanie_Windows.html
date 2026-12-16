@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Студенческий форум и голосование: История ОС Windows</title>
+    <style>
+        :root {
+            --primary: #005a9e;
+            --primary-light: #e6f2fc;
+            --bg: #eef2f6;
+            --card: #ffffff;
+            --text: #1c2430;
+            --muted: #5f6c7b;
+            --border: #d4dde8;
+            --green: #107c10;
+            --red: #c50f1f;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; }
+
+        .topbar {
+            background: #002b52; color: white; padding: 16px 24px;
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+        }
+        .topbar h1 { font-size: 1.35rem; }
+        .back-link {
+            color: white; text-decoration: none; background: rgba(255,255,255,0.16);
+            padding: 7px 14px; border-radius: 6px; font-size: 0.9rem; font-weight: 600;
+        }
+        .back-link:hover { background: rgba(255,255,255,0.28); }
+
+        .wrapper {
+            max-width: 1120px; margin: 28px auto; padding: 0 20px;
+            display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 24px;
+        }
+        @media (max-width: 860px) { .wrapper { grid-template-columns: 1fr; } }
+
+        .card {
+            background: var(--card); border-radius: 12px; padding: 24px;
+            border: 1px solid var(--border); box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+            margin-bottom: 24px;
+        }
+        .card-header {
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 2px solid var(--bg); padding-bottom: 12px; margin-bottom: 18px;
+        }
+        .card-header h2 { font-size: 1.25rem; color: #003366; }
+        .pill {
+            background: var(--primary); color: white; font-weight: 700;
+            padding: 4px 12px; border-radius: 20px; font-size: 0.88rem;
+        }
+
+        .q-block {
+            background: #f8fafd; border: 1px solid #e1e9f2;
+            border-radius: 9px; padding: 14px 16px; margin-bottom: 16px;
+        }
+        .q-block p { font-weight: 600; margin-bottom: 9px; }
+        .opt { display: block; padding: 5px 8px; border-radius: 5px; cursor: pointer; }
+        .opt:hover { background: #e8f1fa; }
+        .opt input { margin-right: 8px; accent-color: var(--primary); }
+
+        .input-row { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+        input[type="text"], textarea {
+            width: 100%; padding: 10px 12px; border: 1px solid #c2cfde;
+            border-radius: 8px; font-family: inherit; font-size: 0.95rem;
+        }
+        textarea { resize: vertical; min-height: 75px; }
+
+        .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+        button {
+            padding: 10px 18px; border: none; border-radius: 8px;
+            font-weight: 600; font-size: 0.95rem; cursor: pointer;
+        }
+        .btn-vote { background: var(--primary); color: white; }
+        .btn-vote:hover { background: #004578; }
+        .btn-export { background: #e2e8f0; color: #1e293b; }
+        .btn-reset { background: #fee2e2; color: var(--red); }
+
+        /* Stats bars */
+        .stat-group { margin-bottom: 20px; }
+        .stat-group h4 { font-size: 0.98rem; color: #003366; margin-bottom: 8px; }
+        .bar-item { margin-bottom: 8px; }
+        .bar-top { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 3px; }
+        .track { height: 11px; background: #e2e8f0; border-radius: 6px; overflow: hidden; }
+        .fill { height: 100%; background: linear-gradient(90deg, #005a9e, #00a4ef); transition: width 0.35s; }
+
+        /* Forum thread */
+        .post {
+            border-bottom: 1px solid #e6ecf2; padding: 14px 0;
+        }
+        .post:last-child { border-bottom: none; }
+        .post-meta { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--muted); margin-bottom: 5px; }
+        .post-author { font-weight: 700; color: var(--primary); }
+        .post-tag { background: var(--primary-light); color: var(--primary); padding: 2px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: 600; }
+        .toast { color: var(--green); font-weight: 600; margin-top: 10px; font-size: 0.92rem; }
+    </style>
+</head>
+<body>
+
+<div class="topbar">
+    <h1>Форум и подсчёт голосов • Проект «История ОС Windows» (1 курс)</h1>
+    <a href="Sayt_Istoriya_Windows_Interaktiv.html" class="back-link">← На сайт с материалами реферата</a>
+</div>
+
+<div class="wrapper">
+
+    <!-- LEFT COLUMN: VOTING FORM & FORUM DISCUSSION -->
+    <div>
+        <div class="card">
+            <div class="card-header">
+                <h2>Бланк голосования студента</h2>
+                <span class="pill">Учтено анкет: <span id="voteCounter">0</span></span>
+            </div>
+
+            <form id="pollForm">
+                <div class="input-row">
+                    <input type="text" id="studentName" placeholder="Ваше имя или группа (необязательно, например: Иван, 1 курс)">
+                </div>
+
+                <div class="q-block">
+                    <p>1. Какая версия Windows установлена на вашем ПК/ноутбуке?</p>
+                    <label class="opt"><input type="radio" name="q1" value="Windows 11" required> Windows 11</label>
+                    <label class="q-opt opt"><input type="radio" name="q1" value="Windows 10"> Windows 10</label>
+                    <label class="opt"><input type="radio" name="q1" value="Windows 7 / 8"> Windows 7 / 8.1</label>
+                    <label class="opt"><input type="radio" name="q1" value="Другая ОС (macOS / Linux)"> Другая ОС (macOS / Linux)</label>
+                </div>
+
+                <div class="q-block">
+                    <p>2. Какую версию Windows вы считаете лучшей в истории?</p>
+                    <label class="opt"><input type="radio" name="q2" value="Windows 11" required> Windows 11</label>
+                    <label class="opt"><input type="radio" name="q2" value="Windows 10"> Windows 10</label>
+                    <label class="opt"><input type="radio" name="q2" value="Windows 7"> Windows 7</label>
+                    <label class="opt"><input type="radio" name="q2" value="Windows XP"> Windows XP</label>
+                </div>
+
+                <div class="q-block">
+                    <p>3. Знаете ли вы год выхода первой версии Windows 1.0?</p>
+                    <label class="opt"><input type="radio" name="q3" value="1985 год (Верно)" required> 1985 год</label>
+                    <label class="opt"><input type="radio" name="q3" value="1990 или 1995 (Неверно)"> 1990 или 1995 год</label>
+                    <label class="opt"><input type="radio" name="q3" value="Не знаю"> Затрудняюсь ответить</label>
+                </div>
+
+                <div class="q-block">
+                    <p>4. Оставьте комментарий для форума (какая версия запомнилась больше всего и почему):</p>
+                    <textarea id="commentText" placeholder="Например: Первой моей системой была Windows 7, до сих пор считаю её самой удобной..."></textarea>
+                </div>
+
+                <div class="actions">
+                    <button type="submit" class="btn-vote">Проголосовать и опубликовать</button>
+                    <button type="button" class="btn-export" onclick="downloadReport()">Скачать отчёт (.txt)</button>
+                    <button type="button" class="btn-reset" onclick="clearAll()">Сбросить базу</button>
+                </div>
+                <div id="toastMsg" class="toast"></div>
+            </form>
+        </div>
+
+        <!-- FORUM POSTS -->
+        <div class="card">
+            <div class="card-header">
+                <h2>Обсуждение на форуме (<span id="postCount">0</span>)</h2>
+            </div>
+            <div id="forumPosts"></div>
+        </div>
+    </div>
+
+    <!-- RIGHT COLUMN: LIVE VOTE COUNTING -->
+    <div>
+        <div class="card" style="position: sticky; top: 20px;">
+            <div class="card-header">
+                <h2>Итоги подсчёта голосов</h2>
+            </div>
+            <div id="statsBoard"></div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const KEY = 'windows_forum_votes_v2';
+
+    const defaultState = {
+        total: 0,
+        q1: { "Windows 11": 0, "Windows 10": 0, "Windows 7 / 8": 0, "Другая ОС (macOS / Linux)": 0 },
+        q2: { "Windows 11": 0, "Windows 10": 0, "Windows 7": 0, "Windows XP": 0 },
+        q3: { "1985 год (Верно)": 0, "1990 или 1995 (Неверно)": 0, "Не знаю": 0 },
+        posts: [
+            {
+                author: "Автор проекта (1 курс)",
+                choice: "Windows 10",
+                time: "Сегодня",
+                text: "Привет! Проголосуйте, пожалуйста, в форме выше — данные автоматически подсчитываются для практической части моего проекта по истории Windows."
+            }
+        ]
+    };
+
+    const titles = {
+        q1: "1. Используемая версия ОС сейчас:",
+        q2: "2. Лучшая версия Windows по мнению студентов:",
+        q3: "3. Знание года выхода Windows 1.0 (1985):"
+    };
+
+    function getState() {
+        const raw = localStorage.getItem(KEY);
+        return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(defaultState));
+    }
+
+    function setState(st) {
+        localStorage.setItem(KEY, JSON.stringify(st));
+    }
+
+    function renderAll() {
+        const st = getState();
+        document.getElementById('voteCounter').textContent = st.total;
+        document.getElementById('postCount').textContent = st.posts.length;
+
+        // Render Stats
+        const board = document.getElementById('statsBoard');
+        board.innerHTML = '';
+        ['q1', 'q2', 'q3'].forEach(qKey => {
+            const grp = document.createElement('div');
+            grp.className = 'stat-group';
+            grp.innerHTML = `<h4>${titles[qKey]}</h4>`;
+
+            for (const [label, count] of Object.entries(st[qKey])) {
+                const pct = st.total > 0 ? Math.round((count / st.total) * 100) : 0;
+                grp.innerHTML += `
+                    <div class="bar-item">
+                        <div class="bar-top">
+                            <span>${label}</span>
+                            <span><strong>${count}</strong> (${pct}%)</span>
+                        </div>
+                        <div class="track"><div class="fill" style="width:${pct}%"></div></div>
+                    </div>
+                `;
+            }
+            board.appendChild(grp);
+        });
+
+        // Render Forum Posts
+        const postsDiv = document.getElementById('forumPosts');
+        postsDiv.innerHTML = '';
+        st.posts.slice().reverse().forEach(p => {
+            postsDiv.innerHTML += `
+                <div class="post">
+                    <div class="post-meta">
+                        <span class="post-author">${p.author}</span>
+                        <span><span class="post-tag">Выбор: ${p.choice}</span> • ${p.time}</span>
+                    </div>
+                    <div>${p.text}</div>
+                </div>
+            `;
+        });
+    }
+
+    document.getElementById('pollForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const fd = new FormData(this);
+        const st = getState();
+
+        const q1 = fd.get('q1');
+        const q2 = fd.get('q2');
+        const q3 = fd.get('q3');
+
+        st.total += 1;
+        st.q1[q1] += 1;
+        st.q2[q2] += 1;
+        st.q3[q3] += 1;
+
+        const nameVal = document.getElementById('studentName').value.trim() || `Студент #${st.total}`;
+        const commentVal = document.getElementById('commentText').value.trim();
+
+        if (commentVal) {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+            st.posts.push({
+                author: nameVal,
+                choice: q2,
+                time: timeStr,
+                text: commentVal
+            });
+        }
+
+        setState(st);
+        renderAll();
+        this.reset();
+
+        const toast = document.getElementById('toastMsg');
+        toast.textContent = `Голос №${st.total} засчитан! Статистика обновлена.`;
+        setTimeout(() => { toast.textContent = ''; }, 3500);
+    });
+
+    function clearAll() {
+        if (confirm('Сбросить все голоса и очистить сообщения форума?')) {
+            setState(JSON.parse(JSON.stringify(defaultState)));
+            renderAll();
+        }
+    }
+
+    function downloadReport() {
+        const st = getState();
+        let out = `ИТОГОВЫЙ ПРОТОКОЛ ГОЛОСОВАНИЯ (ФОРУМ ПО ПРОЕКТУ «ИСТОРИЯ WINDOWS»)
+`;
+        out += `Всего проголосовало студентов: ${st.total}
+`;
+        out += `==================================================================
+
+`;
+
+        ['q1', 'q2', 'q3'].forEach(qKey => {
+            out += `${titles[qKey]}
+`;
+            for (const [label, count] of Object.entries(st[qKey])) {
+                const pct = st.total > 0 ? Math.round((count / st.total) * 100) : 0;
+                out += `  • ${label}: ${count} чел. (${pct}%)
+`;
+            }
+            out += `
+`;
+        });
+
+        out += `КОММЕНТАРИИ УЧАСТНИКОВ ФОРУМА:
+`;
+        st.posts.forEach((p, idx) => {
+            out += `${idx + 1}. ${p.author} [Лучшая ОС: ${p.choice}]: ${p.text}
+`;
+        });
+
+        const blob = new Blob([out], { type: 'text/plain;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'Protokol_golosovaniya_Windows.txt';
+        a.click();
+    }
+
+    renderAll();
+</script>
+</body>
+</html>
